@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApplyPilot AI — Resume-First Profile & Autofill Studio</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">AP</div>
+        <div>
+          <div class="brand-name">ApplyPilot AI</div>
+          <div class="brand-sub">Resume-First Engine</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-tab="upload">
+          <span class="nav-icon">⇪</span>
+          <span>Resumes</span>
+        </button>
+        <button class="nav-item" data-tab="review">
+          <span class="nav-icon">✦</span>
+          <span>Review & Profile</span>
+        </button>
+        <button class="nav-item" data-tab="missing">
+          <span class="nav-icon">?</span>
+          <span>Missing Info & Q&A</span>
+          <span id="nav-missing-badge" class="badge badge-amber hidden">0</span>
+        </button>
+        <button class="nav-item" data-tab="applications">
+          <span class="nav-icon">✓</span>
+          <span>Applications</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/demo-form" target="_blank" class="demo-link">
+          <span>↗</span> Open Demo Job Form
+        </a>
+        <a href="/docs" target="_blank" class="api-link">
+          <span>{ }</span> API Docs (FastAPI)
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Upload Resume</h1>
+          <p id="page-subtitle" class="subtitle">Upload once. Extract everything. Verify once. Autofill everywhere.</p>
+        </div>
+        <div class="topbar-status">
+          <div id="active-resume-pill" class="pill pill-muted">No active resume</div>
+          <div id="verified-pill" class="pill pill-amber">Unverified</div>
+          <div id="completeness-pill" class="pill pill-blue">0% Complete</div>
+          <button id="dash-theme-toggle" class="btn btn-ghost btn-sm" type="button" title="Toggle Light / Dark Mode">🌙</button>
+        </div>
+      </header>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- TAB 1: UPLOAD & RESUME VERSIONS -->
+      <section id="tab-upload" class="tab-panel active">
+        <div class="hero-card">
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="file-input" accept=".pdf,.docx" hidden />
+            <div class="dropzone-icon">📄</div>
+            <h2>Drop your PDF or DOCX resume here</h2>
+            <p>Supports multi-version resumes, embedded hyperlinks (GitHub, LinkedIn, LeetCode), tables & scanned PDF OCR fallback.</p>
+            <div class="dropzone-actions">
+              <button class="btn btn-primary" id="browse-btn" type="button">Choose Resume File</button>
+              <button class="btn btn-ghost" id="manual-profile-btn" type="button">✎ Create Profile Manually</button>
+            </div>
+            <p class="manual-hint">No resume file? Skip upload and build your verified profile manually in 2 minutes.</p>
+            <div id="upload-progress" class="upload-progress hidden">
+              <div class="spinner"></div>
+              <span id="upload-progress-text">Uploading and extracting structured profile...</span>
+            </div>
+          </div>
+
+          <div class="workflow-strip">
+            <div class="wf-step"><strong>1</strong> Upload PDF/DOCX</div>
+            <div class="wf-arrow">→</div>
+            <div class="wf-step"><strong>2</strong> Extract & Normalize</div>
+            <div class="wf-arrow">→</div>
+            <div class="wf-step"><strong>3</strong> Confirm Profile</div>
+            <div class="wf-arrow">→</div>
+            <div class="wf-step"><strong>4</strong> Chrome Autofill</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Saved Resume Versions</h3>
+            <button class="btn btn-ghost btn-sm" id="refresh-resumes-btn" type="button">Refresh</button>
+          </div>
+          <div id="resumes-list" class="resumes-list">
+            <p class="empty-state">No resumes uploaded yet. Upload your first PDF or DOCX above.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ALLSORTER-STYLE SIDE-BY-SIDE EXTRACTION & VERIFICATION -->
+      <section id="tab-review" class="tab-panel">
+        <div class="review-toolbar">
+          <div class="review-meta">
+            <span id="review-confidence" class="pill pill-blue">Confidence: —</span>
+            <span id="review-parser" class="pill pill-muted">Parser: —</span>
+            <span id="review-resume-name" class="muted-text"></span>
+          </div>
+          <div class="review-actions">
+            <button class="btn btn-ghost btn-sm" id="new-manual-btn" type="button">✎ Blank Manual Profile</button>
+            <button class="btn btn-ghost btn-sm" id="reextract-btn" type="button">Re-run Extraction</button>
+            <button class="btn btn-success" id="confirm-profile-btn" type="button">✓ Confirm & Save Verified Profile</button>
+          </div>
+        </div>
+
+        <div id="validation-warnings" class="warnings-box hidden"></div>
+
+        <div class="split-workbench">
+          <!-- LEFT: Original Resume & Extracted Text -->
+          <div class="pane pane-left">
+            <div class="pane-tabs">
+              <button class="pane-tab active" data-left="preview">Original Resume</button>
+              <button class="pane-tab" data-left="sections">Parsed Sections</button>
+              <button class="pane-tab" data-left="raw">Raw Text</button>
+            </div>
+            <div class="pane-body">
+              <div id="left-preview" class="left-view active">
+                <iframe id="resume-iframe" class="resume-iframe" title="Original Resume Preview"></iframe>
+                <div id="docx-preview-note" class="empty-state hidden">
+                  DOCX preview is shown in Parsed Sections / Raw Text tabs. Your original file is securely stored.
+                </div>
+              </div>
+              <div id="left-sections" class="left-view"></div>
+              <div id="left-raw" class="left-view">
+                <pre id="raw-text-box" class="raw-text"></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Editable Structured Profile Cards -->
+          <div class="pane pane-right" id="profile-editor">
+            <!-- Personal -->
+            <div class="editor-section">
+              <div class="editor-section-head">
+                <h4>Personal Information</h4>
+                <span class="mini-badge">Required</span>
+              </div>
+              <div class="grid-2">
+                <label class="field">Full Name<input id="p-full_name" type="text" placeholder="e.g. Rahul Sharma" /></label>
+                <label class="field">Email<input id="p-email" type="email" placeholder="name@example.com" /></label>
+                <label class="field">Phone<input id="p-phone" type="text" placeholder="+91 98765 43210" /></label>
+                <label class="field">Location<input id="p-location" type="text" placeholder="City, State, Country" /></label>
+                <label class="field">City<input id="p-city" type="text" /></label>
+                <label class="field">State / Country<input id="p-state" type="text" /></label>
+              </div>
+            </div>
+
+            <!-- Professional -->
+            <div class="editor-section">
+              <div class="editor-section-head"><h4>Professional Summary</h4></div>
+              <div class="grid-2">
+                <label class="field">Headline<input id="pr-headline" type="text" placeholder="Full Stack & AI Engineer" /></label>
+                <label class="field">Experience Level
+                  <select id="pr-experience_level">
+                    <option value="">Select</option>
+                    <option value="fresher">Fresher / Student</option>
+                    <option value="intern">Intern</option>
+                    <option value="entry">Entry Level (0–2 yrs)</option>
+                    <option value="mid">Mid Level (2–5 yrs)</option>
+                    <option value="senior">Senior (5+ yrs)</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field">Summary<textarea id="pr-summary" rows="3" placeholder="Brief professional summary..."></textarea></label>
+            </div>
+
+            <!-- Profiles / Links -->
+            <div class="editor-section">
+              <div class="editor-section-head"><h4>Profiles & Coding Links</h4></div>
+              <div class="grid-2">
+                <label class="field">LinkedIn<input id="lk-linkedin" type="url" placeholder="https://linkedin.com/in/..." /></label>
+                <label class="field">GitHub<input id="lk-github" type="url" placeholder="https://github.com/..." /></label>
+                <label class="field">Portfolio / Website<input id="lk-portfolio" type="url" placeholder="https://..." /></label>
+                <label class="field">LeetCode<input id="lk-leetcode" type="url" placeholder="https://leetcode.com/..." /></label>
+                <label class="field">Codeforces<input id="lk-codeforces" type="url" placeholder="https://codeforces.com/..." /></label>
+                <label class="field">CodeChef<input id="lk-codechef" type="url" placeholder="https://codechef.com/..." /></label>
+              </div>
+            </div>
+
+            <!-- Skills -->
+            <div class="editor-section">
+              <div class="editor-section-head"><h4>Skills (comma-separated)</h4></div>
+              <div class="grid-2">
+                <label class="field">Programming Languages<input id="sk-languages" type="text" placeholder="Python, C++, JavaScript" /></label>
+                <label class="field">Frameworks & Libraries<input id="sk-frameworks" type="text" placeholder="React, FastAPI, LangGraph" /></label>
+                <label class="field">Databases<input id="sk-databases" type="text" placeholder="PostgreSQL, MongoDB, SQLite" /></label>
+                <label class="field">Tools & Cloud/DevOps<input id="sk-tools" type="text" placeholder="Git, Docker, AWS, Linux" /></label>
+              </div>
+              <div id="skills-chip-preview" class="chips-wrap"></div>
+            </div>
+
+            <!-- Education -->
+            <div class="editor-section">
+              <div class="editor-section-head">
+                <h4>Education</h4>
+                <button class="btn btn-ghost btn-sm" id="add-edu-btn" type="button">+ Add</button>
+              </div>
+              <div id="edu-list"></div>
+            </div>
+
+            <!-- Experience -->
+            <div class="editor-section">
+              <div class="editor-section-head">
+                <h4>Experience & Internships</h4>
+                <button class="btn btn-ghost btn-sm" id="add-exp-btn" type="button">+ Add</button>
+              </div>
+              <div id="exp-list"></div>
+            </div>
+
+            <!-- Projects -->
+            <div class="editor-section">
+              <div class="editor-section-head">
+                <h4>Projects</h4>
+                <button class="btn btn-ghost btn-sm" id="add-proj-btn" type="button">+ Add</button>
+              </div>
+              <div id="proj-list"></div>
+            </div>
+
+            <!-- Certifications -->
+            <div class="editor-section">
+              <div class="editor-section-head">
+                <h4>Certifications</h4>
+                <button class="btn btn-ghost btn-sm" id="add-cert-btn" type="button">+ Add</button>
+              </div>
+              <div id="cert-list"></div>
+            </div>
+
+            <!-- Achievements -->
+            <div class="editor-section">
+              <div class="editor-section-head">
+                <h4>Achievements & Hackathons</h4>
+                <button class="btn btn-ghost btn-sm" id="add-ach-btn" type="button">+ Add</button>
+              </div>
+              <div id="ach-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MISSING INFO & CUSTOM ANSWERS -->
+      <section id="tab-missing" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Non-Resume Details (Never Guessed)</h3>
+              <p class="muted-text">Provide these once. ApplyPilot uses them whenever a job application asks for them.</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="save-additional-btn" type="button">Save Additional Details</button>
+          </div>
+          <div class="grid-3">
+            <label class="field">Work Authorization
+              <select id="ad-work_authorization">
+                <option value="">Not specified</option>
+                <option value="Yes, authorized to work">Yes, authorized to work</option>
+                <option value="Citizen / Permanent Resident">Citizen / Permanent Resident</option>
+                <option value="Student Visa (OPT/CPT)">Student Visa (OPT/CPT)</option>
+                <option value="No, require authorization">No, require authorization</option>
+              </select>
+            </label>
+            <label class="field">Requires Visa Sponsorship?
+              <select id="ad-requires_sponsorship">
+                <option value="">Not specified</option>
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </label>
+            <label class="field">Notice Period / Availability
+              <select id="ad-notice_period">
+                <option value="">Not specified</option>
+                <option value="Immediate">Immediate</option>
+                <option value="15 Days">15 Days</option>
+                <option value="30 Days">30 Days</option>
+                <option value="60 Days">60 Days</option>
+                <option value="90 Days">90 Days</option>
+              </select>
+            </label>
+            <label class="field">Expected Salary / CTC<input id="ad-expected_salary" type="text" placeholder="e.g. 12 LPA / $110,000" /></label>
+            <label class="field">Current Salary / CTC<input id="ad-current_salary" type="text" placeholder="Optional" /></label>
+            <label class="field">Willing to Relocate?
+              <select id="ad-willing_to_relocate">
+                <option value="">Not specified</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="Open to discussion">Open to discussion</option>
+              </select>
+            </label>
+            <label class="field">Preferred Locations<input id="ad-preferred_locations" type="text" placeholder="Bengaluru, Hyderabad, Remote" /></label>
+            <label class="field">Date of Birth<input id="ad-date_of_birth" type="date" /></label>
+            <label class="field">Spoken Languages<input id="ad-languages_spoken" type="text" placeholder="English, Hindi" /></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Missing Field Alerts</h3>
+            <span id="missing-summary-text" class="muted-text"></span>
+          </div>
+          <div id="missing-alerts-list" class="missing-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Saved Custom Q&A Bank</h3>
+              <p class="muted-text">Reuse your answers across similar screening questions on future job forms.</p>
+            </div>
+          </div>
+          <form id="custom-qa-form" class="qa-form">
+            <input id="qa-question" type="text" placeholder="Question (e.g., Why do you want to join our team?)" required />
+            <input id="qa-answer" type="text" placeholder="Your verified reusable answer..." required />
+            <button class="btn btn-primary" type="submit">Save Answer</button>
+          </form>
+          <div id="custom-qa-list" class="qa-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: APPLICATIONS TRACKER -->
+      <section id="tab-applications" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Tracked Job Applications</h3>
+              <p class="muted-text">Logged automatically when you autofill with the Chrome extension.</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="refresh-apps-btn" type="button">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table class="apps-table">
+              <thead>
+                <tr>
+                  <th>Role & Company</th>
+                  <th>Platform</th>
+                  <th>Autofill Coverage</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="apps-tbody">
+                <tr><td colspan="6" class="empty-state">No applications logged yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
