@@ -1,0 +1,23 @@
+/* ApplyPilot AI — Non-destructive field highlight styles */
+.applypilot-filled {
+  outline: 2px solid #10b981 !important;
+  outline-offset: 1px !important;
+  background-color: rgba(16, 185, 129, 0.06) !important;
+  transition: outline-color 0.2s ease, background-color 0.2s ease;
+}
+
+.applypilot-missing {
+  outline: 2px dashed #f59e0b !important;
+  outline-offset: 1px !important;
+  background-color: rgba(245, 158, 11, 0.06) !important;
+  transition: outline-color 0.2s ease, background-color 0.2s ease;
+}
+
+.applypilot-file {
+  outline: 2px dashed #3b82f6 !important;
+  outline-offset: 2px !important;
+}
+
+.applypilot-focus-pulse {
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.45) !important;
+}
