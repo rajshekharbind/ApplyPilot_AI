@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Software Engineer Intern @ NovaTech Labs — ApplyPilot Demo Form</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      background: #f1f5f9; color: #0f172a; padding: 32px 16px;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    .banner {
+      background: #0f172a; color: #e2e8f0; border-radius: 12px; padding: 18px 22px;
+      margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .banner strong { color: #6ee7b7; }
+    .banner a { color: #93c5fd; font-size: 13px; text-decoration: none; white-space: nowrap; }
+    .card {
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 14px;
+      padding: 28px; box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+    }
+    h1 { margin: 0 0 4px; font-size: 24px; }
+    .meta { color: #475569; font-size: 14px; margin-bottom: 22px; }
+    h2 {
+      font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: #2563eb;
+      border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; margin: 24px 0 14px;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+    label { font-size: 13px; font-weight: 600; color: #1e293b; }
+    .req { color: #dc2626; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 14px; font-family: inherit; transition: all 0.2s ease;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+    .radio-row { display: flex; gap: 18px; padding: 6px 0; }
+    .radio-row label { font-weight: 500; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .radio-row input { width: auto; }
+    .submit-row { display: flex; align-items: center; justify-content: space-between; margin-top: 24px; padding-top: 18px; border-top: 1px solid #e2e8f0; }
+    .btn {
+      background: #2563eb; color: #fff; border: none; padding: 12px 24px;
+      border-radius: 9px; font-size: 14.5px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { background: #1d4ed8; }
+    .notice { font-size: 12.5px; color: #64748b; }
+    #submitted-msg {
+      display: none; margin-top: 16px; background: #ecfdf5; border: 1px solid #10b981;
+      color: #065f46; padding: 14px; border-radius: 10px; font-weight: 600;
+    }
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="banner">
+      <div><strong>ApplyPilot AI Test Portal</strong> — Open the Chrome Extension side panel and click <em>Analyze & Autofill</em>.</div>
+      <a href="/">← Back to Dashboard</a>
+    </div>
+
+    <div class="card">
+      <h1>Software Engineer Intern</h1>
+      <div class="meta">NovaTech Labs · Bengaluru / Remote · Full-Time Internship</div>
+
+      <form id="demo-job-form">
+        <h2>Personal Information</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="first_name">First Name <span class="req">*</span></label>
+            <input id="first_name" name="first_name" type="text" required placeholder="John" />
+          </div>
+          <div class="field">
+            <label for="last_name">Last Name <span class="req">*</span></label>
+            <input id="last_name" name="last_name" type="text" required placeholder="Doe" />
+          </div>
+          <div class="field">
+            <label for="email">Email Address <span class="req">*</span></label>
+            <input id="email" name="email" type="email" required placeholder="you@example.com" />
+          </div>
+          <div class="field">
+            <label for="phone">Phone Number <span class="req">*</span></label>
+            <input id="phone" name="phone" type="tel" required placeholder="+91 ..." />
+          </div>
+          <div class="field">
+            <label for="location">Current Location <span class="req">*</span></label>
+            <input id="location" name="location" type="text" required placeholder="City, State" />
+          </div>
+          <div class="field">
+            <label for="dob">Date of Birth</label>
+            <input id="dob" name="date_of_birth" type="date" />
+          </div>
+        </div>
+
+        <h2>Resume & Links</h2>
+        <div class="field">
+          <label for="resume_upload">Resume / CV (PDF or DOCX) <span class="req">*</span></label>
+          <input id="resume_upload" name="resume" type="file" accept=".pdf,.docx" />
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label for="linkedin">LinkedIn Profile <span class="req">*</span></label>
+            <input id="linkedin" name="linkedin" type="url" placeholder="https://linkedin.com/in/..." />
+          </div>
+          <div class="field">
+            <label for="github">GitHub Profile <span class="req">*</span></label>
+            <input id="github" name="github" type="url" placeholder="https://github.com/..." />
+          </div>
+          <div class="field">
+            <label for="portfolio">Portfolio / Personal Website</label>
+            <input id="portfolio" name="portfolio" type="url" placeholder="https://..." />
+          </div>
+          <div class="field">
+            <label for="leetcode">LeetCode Profile</label>
+            <input id="leetcode" name="leetcode" type="url" placeholder="https://leetcode.com/..." />
+          </div>
+        </div>
+
+        <h2>Education</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="college">College / University <span class="req">*</span></label>
+            <input id="college" name="university" type="text" required placeholder="IIIT / IIT / NIT..." />
+          </div>
+          <div class="field">
+            <label for="degree">Degree <span class="req">*</span></label>
+            <select id="degree" name="degree" required>
+              <option value="">Select degree...</option>
+              <option value="btech">B.Tech / Bachelor of Technology</option>
+              <option value="mtech">M.Tech / Master of Technology</option>
+              <option value="bsc">B.Sc</option>
+              <option value="mca">MCA</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="branch">Major / Branch <span class="req">*</span></label>
+            <input id="branch" name="major" type="text" required placeholder="Computer Science and Engineering" />
+          </div>
+          <div class="field">
+            <label for="cgpa">CGPA / Percentage <span class="req">*</span></label>
+            <input id="cgpa" name="cgpa" type="text" required placeholder="8.5" />
+          </div>
+          <div class="field">
+            <label for="grad_year">Graduation Year <span class="req">*</span></label>
+            <input id="grad_year" name="graduation_year" type="text" required placeholder="2026" />
+          </div>
+          <div class="field">
+            <label for="skills">Technical Skills</label>
+            <input id="skills" name="skills" type="text" placeholder="Python, React, FastAPI, SQL" />
+          </div>
+        </div>
+
+        <h2>Work Authorization & Preferences</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="work_auth">Are you legally authorized to work? <span class="req">*</span></label>
+            <select id="work_auth" name="work_authorization" required>
+              <option value="">Select...</option>
+              <option value="yes">Yes, authorized to work</option>
+              <option value="no">No, require authorization</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sponsorship">Will you require visa sponsorship? <span class="req">*</span></label>
+            <select id="sponsorship" name="requires_sponsorship" required>
+              <option value="">Select...</option>
+              <option value="no">No</option>
+              <option value="yes">Yes</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="notice">Notice Period / Availability <span class="req">*</span></label>
+            <select id="notice" name="notice_period" required>
+              <option value="">Select...</option>
+              <option value="immediate">Immediate</option>
+              <option value="15">15 Days</option>
+              <option value="30">30 Days</option>
+              <option value="60">60 Days</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="expected_salary">Expected Salary / Stipend <span class="req">*</span></label>
+            <input id="expected_salary" name="expected_salary" type="text" required placeholder="e.g. 50,000/month or 12 LPA" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Willing to Relocate? <span class="req">*</span></label>
+          <div class="radio-row">
+            <label><input type="radio" name="relocate" value="yes" /> Yes</label>
+            <label><input type="radio" name="relocate" value="no" /> No</label>
+            <label><input type="radio" name="relocate" value="open" /> Open to discussion</label>
+          </div>
+        </div>
+
+        <h2>Additional Questions</h2>
+        <div class="field">
+          <label for="summary">Tell us about yourself</label>
+          <textarea id="summary" name="about_yourself" rows="3" placeholder="Brief introduction..."></textarea>
+        </div>
+        <div class="field">
+          <label for="why_novatech">Why do you want to join NovaTech Labs? <span class="req">*</span></label>
+          <textarea id="why_novatech" name="why_join" rows="3" required placeholder="Share your motivation..."></textarea>
+        </div>
+
+        <div class="submit-row">
+          <span class="notice">Human-in-the-loop: Review all autofilled values before clicking Submit.</span>
+          <button type="submit" class="btn">Submit Application</button>
+        </div>
+      </form>
+
+      <div id="submitted-msg">✅ Demo application submitted! (Nothing was sent anywhere — this is a local test page.)</div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("demo-job-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      document.getElementById("submitted-msg").style.display = "block";
+    });
+  </script>
+</body>
+</html>
