@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApplyPilot AI — Resume-First Engine</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <div class="panel">
+    <!-- Header with 3D Click-to-Flip Logo & Theme Switch -->
+    <header class="hdr">
+      <div class="brand">
+        <button id="flip-logo-btn" class="logo-flip" type="button" title="Click to flip logo!" aria-label="Flip ApplyPilot AI logo">
+          <div class="logo-flip-inner">
+            <div class="logo-face logo-front">
+              <img src="icons/icon128.png" alt="ApplyPilot AI" class="logo-img" />
+            </div>
+            <div class="logo-face logo-back">
+              <svg viewBox="0 0 64 64" class="doc-svg" aria-hidden="true">
+                <rect x="14" y="8" width="32" height="44" rx="6" fill="none" stroke="currentColor" stroke-width="4" />
+                <line x1="22" y1="20" x2="38" y2="20" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" />
+                <line x1="22" y1="29" x2="38" y2="29" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" />
+                <line x1="22" y1="38" x2="32" y2="38" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" />
+                <circle cx="44" cy="44" r="12" fill="#10b981" />
+                <path d="M38.5 44.5l3.8 3.8 7.5-7.8" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+          </div>
+        </button>
+        <div class="brand-text">
+          <div class="title">Apply<span class="accent-text">Pilot</span> AI</div>
+          <div class="sub-brand">Resume-First Engine</div>
+        </div>
+      </div>
+
+      <div class="hdr-right">
+        <button id="theme-toggle" class="theme-switch" type="button" role="switch" aria-checked="true" title="Switch Light / Dark mode">
+          <span class="theme-icon sun">☀</span>
+          <span class="theme-icon moon">☾</span>
+          <span class="theme-knob"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Glowing Hero Banner -->
+    <section class="hero-banner">
+      <div class="hero-left">
+        <div class="hero-badge">AI</div>
+        <div>
+          <div class="hero-title">Form Filling Made <span>Smarter!</span></div>
+          <div class="hero-sub">Auto-fill applications using your verified profile.</div>
+        </div>
+      </div>
+      <div class="mini-bars" aria-hidden="true">
+        <span style="height:34%"></span>
+        <span style="height:56%"></span>
+        <span style="height:78%"></span>
+        <span style="height:100%"></span>
+      </div>
+    </section>
+
+    <!-- 4-Tile Quick Action Grid -->
+    <section class="quick-grid">
+      <button id="autofill-btn" class="action-tile tile-primary" type="button">
+        <div class="tile-icon icon-blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="4" width="12" height="16" rx="2" /><path d="M9 4h6v2H9z" /><path d="M9 13l2 2 4-4" />
+          </svg>
+        </div>
+        <span>Auto Fill Forms</span>
+      </button>
+
+      <button id="scan-btn" class="action-tile" type="button">
+        <div class="tile-icon icon-amber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+        </div>
+        <span>Smart Suggestions</span>
+      </button>
+
+      <button id="manage-profile-btn" class="action-tile" type="button">
+        <div class="tile-icon icon-indigo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </div>
+        <span>Manage Profile</span>
+      </button>
+
+      <button id="activity-logs-btn" class="action-tile" type="button">
+        <div class="tile-icon icon-teal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" />
+          </svg>
+        </div>
+        <span>Activity Logs</span>
+      </button>
+    </section>
+
+    <!-- Live Status Pill + Active Resume & Readiness -->
+    <section class="glass-card status-strip" id="open-dash-strip" title="Open ApplyPilot Dashboard">
+      <div class="status-dot-wrap">
+        <span id="status-dot" class="status-dot"></span>
+        <div>
+          <div id="conn-status" class="status-main">Ready to assist you!</div>
+          <div id="resume-name" class="status-sub">Connecting to backend...</div>
+        </div>
+      </div>
+      <span id="verified-badge" class="badge badge-amber">Checking</span>
+    </section>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Readiness + Job Info (shown after Scan/Autofill) -->
+    <section id="job-meta-card" class="glass-card hidden">
+      <div class="row-between">
+        <div id="job-title" class="job-title"></div>
+        <span id="platform-badge" class="badge badge-blue">generic</span>
+      </div>
+      <div id="job-company" class="muted"></div>
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span>Form Readiness</span>
+          <strong id="readiness-text">—</strong>
+        </div>
+        <div class="progress-bar"><div id="readiness-fill" class="progress-fill" style="width:0%"></div></div>
+      </div>
+      <div id="counts-strip" class="counts-strip"></div>
+    </section>
+
+    <!-- Detected Fields List -->
+    <section id="fields-section" class="hidden">
+      <div class="section-head">
+        <span>Detected Fields</span>
+        <button id="save-app-btn" class="link-btn" type="button">Log Application</button>
+      </div>
+      <div id="fields-list" class="fields-list"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="ftr">
+      <div class="ftr-note">Review all answers and click <strong>Submit</strong> manually.</div>
+      <div class="ftr-bottom">
+        <span>v1.0.0 · Build smarter with AI</span>
+        <details class="settings">
+          <summary>Backend</summary>
+          <div class="settings-body">
+            <input id="api-url-input" type="text" placeholder="http://127.0.0.1:8000" />
+            <button id="save-url-btn" class="btn-mini" type="button">Save</button>
+          </div>
+        </details>
+      </div>
+    </footer>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
