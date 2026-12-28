@@ -42,6 +42,7 @@
 
   // ---- Navigation ----
   const titles = {
+    home: ["ApplyPilot AI", "Upload once. Extract everything. Autofill intelligently."],
     upload: ["Upload Resume", "Upload once. Extract everything. Verify once. Autofill everywhere."],
     review: ["Review & Verify Profile", "Compare your original resume side-by-side and confirm structured data."],
     missing: ["Missing Info & Custom Q&A", "Non-resume details are never guessed — answer once and reuse on every job."],
@@ -51,7 +52,7 @@
   function switchTab(tab) {
     $$(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
     $$(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tab}`));
-    const [t, s] = titles[tab] || titles.upload;
+    const [t, s] = titles[tab] || titles.home;
     $("#page-title").textContent = t;
     $("#page-subtitle").textContent = s;
     if (tab === "applications") loadApplications();
@@ -723,8 +724,10 @@
         renderExtractionWorkbench(data);
       }
       const hashTab = (window.location.hash || "").replace("#", "");
-      if (["upload", "review", "missing", "applications"].includes(hashTab)) {
+      if (["home", "upload", "review", "missing", "applications"].includes(hashTab)) {
         switchTab(hashTab);
+      } else {
+        switchTab("home");
       }
     } catch (err) {
       toast(`Backend init issue: ${err.message}`, "error");
