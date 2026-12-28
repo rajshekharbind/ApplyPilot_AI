@@ -4,14 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ApplyPilot AI — Resume-First Profile & Autofill Studio</title>
+  <link rel="icon" type="image/png" href="/static/assets/logo.png" />
   <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/home.css" />
 </head>
 <body>
+  <!-- Fixed background image + live top-to-bottom waterfall canvas -->
+  <div class="bg-media" aria-hidden="true">
+    <div class="bg-image-layer"></div>
+    <canvas id="waterfall-canvas"></canvas>
+    <div class="bg-scrim"></div>
+  </div>
+
   <div class="app-shell">
     <!-- Sidebar -->
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-logo">AP</div>
+        <img src="/static/assets/logo.png" alt="ApplyPilot AI" class="brand-logo-img" />
         <div>
           <div class="brand-name">ApplyPilot AI</div>
           <div class="brand-sub">Resume-First Engine</div>
@@ -19,7 +28,11 @@
       </div>
 
       <nav class="nav">
-        <button class="nav-item active" data-tab="upload">
+        <button class="nav-item active" data-tab="home">
+          <span class="nav-icon">⌂</span>
+          <span>Home</span>
+        </button>
+        <button class="nav-item" data-tab="upload">
           <span class="nav-icon">⇪</span>
           <span>Resumes</span>
         </button>
@@ -52,8 +65,8 @@
     <main class="main">
       <header class="topbar">
         <div>
-          <h1 id="page-title">Upload Resume</h1>
-          <p id="page-subtitle" class="subtitle">Upload once. Extract everything. Verify once. Autofill everywhere.</p>
+          <h1 id="page-title">ApplyPilot AI</h1>
+          <p id="page-subtitle" class="subtitle">Upload once. Extract everything. Autofill intelligently.</p>
         </div>
         <div class="topbar-status">
           <div id="active-resume-pill" class="pill pill-muted">No active resume</div>
@@ -65,8 +78,295 @@
 
       <div id="toast" class="toast hidden"></div>
 
+      <!-- TAB 0: HOME / PLATFORM OVERVIEW -->
+      <section id="tab-home" class="tab-panel active">
+        <div class="home-shell">
+          <!-- Hero -->
+          <div class="home-hero reveal">
+            <div>
+              <div class="hero-eyebrow"><span class="eyebrow-dot"></span> Resume-First Universal Autofill Engine</div>
+              <h2>Upload Once.<br /><span class="grad-text">Extract Everything.</span><br />Autofill Intelligently.</h2>
+              <p class="home-hero-desc">
+                ApplyPilot AI turns your PDF or DOCX resume (or manual entries) into a single verified professional profile,
+                detects questions across supported job application portals, autofills accurate answers safely,
+                asks only about missing information, and always leaves final submission to you.
+              </p>
+              <div class="home-ctas">
+                <button class="btn btn-lg btn-glow" type="button" data-goto-tab="upload">⇪ Upload Resume</button>
+                <button class="btn btn-lg btn-ghost" type="button" data-goto-tab="manual">✎ Create Profile Manually</button>
+                <a class="btn btn-lg btn-ghost" href="/demo-form" target="_blank" style="text-decoration:none">↗ Try Demo Job Form</a>
+              </div>
+            </div>
+
+            <div class="hero-visual">
+              <div class="hero-logo-wrap">
+                <div class="hero-logo-ring"></div>
+                <img src="/static/assets/logo.png" alt="ApplyPilot AI logo" class="hero-logo-img" />
+              </div>
+              <div class="hero-metrics">
+                <div class="metric-chip"><strong>10</strong><span>Profile Categories</span></div>
+                <div class="metric-chip"><strong>5</strong><span>Core Modules</span></div>
+                <div class="metric-chip"><strong>100%</strong><span>Human Control</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top-to-Bottom Waterfall Pipeline -->
+          <div class="reveal">
+            <div class="home-sec-head">
+              <h3>How Information Flows — Top to Bottom</h3>
+              <p>Click any stage in the ApplyPilot waterfall pipeline to inspect what happens behind the scenes.</p>
+            </div>
+            <div class="waterfall-pipeline">
+              <div class="wf-node active">
+                <div class="wf-rail"><div class="wf-bubble">1</div><div class="wf-stream"></div></div>
+                <div class="wf-card">
+                  <div class="wf-card-head">
+                    <h4>Resume Upload or Manual Profile</h4>
+                    <span class="wf-tag">Entry Point</span>
+                  </div>
+                  <p>Upload PDF/DOCX resumes with multi-version support — or skip upload and build your profile manually.</p>
+                  <div class="wf-details">
+                    Supports embedded hyperlinks (GitHub, LinkedIn, Portfolio, LeetCode, Codeforces, CodeChef, certificates), SHA-256 tracking, and safe file validation.
+                    <div class="wf-chips"><span class="wf-chip">PDF</span><span class="wf-chip">DOCX</span><span class="wf-chip">Multi-Version</span><span class="wf-chip">Manual Mode</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="wf-node">
+                <div class="wf-rail"><div class="wf-bubble">2</div><div class="wf-stream"></div></div>
+                <div class="wf-card">
+                  <div class="wf-card-head">
+                    <h4>Module 1 — Resume Intelligence</h4>
+                    <span class="wf-tag">Parse & Validate</span>
+                  </div>
+                  <p>Multi-engine document parser + compound section detector + structured extractor + validation scoring.</p>
+                  <div class="wf-details">
+                    Runs PyMuPDF → pdfplumber → pypdf → Tesseract OCR fallback inside a LangGraph workflow. Optional local Ollama structured-output refinement can be enabled via <code>OLLAMA_ENABLED=true</code>.
+                    <div class="wf-chips"><span class="wf-chip">pdfplumber</span><span class="wf-chip">python-docx</span><span class="wf-chip">LangGraph</span><span class="wf-chip">Pydantic</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="wf-node">
+                <div class="wf-rail"><div class="wf-bubble">3</div><div class="wf-stream"></div></div>
+                <div class="wf-card">
+                  <div class="wf-card-head">
+                    <h4>Module 2 — Central Profile Database</h4>
+                    <span class="wf-tag">Single Source of Truth</span>
+                  </div>
+                  <p>Review side-by-side, confirm once, and store verified details plus a reusable Custom Q&A bank.</p>
+                  <div class="wf-details">
+                    Zero-setup local SQLite by default, plus ready-to-run Supabase PostgreSQL + private Storage schema (<code>backend/supabase_schema.sql</code>) with Row Level Security policies.
+                    <div class="wf-chips"><span class="wf-chip">SQLite Default</span><span class="wf-chip">Supabase Ready</span><span class="wf-chip">Custom Q&A Bank</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="wf-node">
+                <div class="wf-rail"><div class="wf-bubble">4</div><div class="wf-stream"></div></div>
+                <div class="wf-card">
+                  <div class="wf-card-head">
+                    <h4>Module 3 — Universal Form Intelligence</h4>
+                    <span class="wf-tag">Smart Matching</span>
+                  </div>
+                  <p>Detects job portal platforms, matches fields to verified profile values & saved answers, and flags gaps.</p>
+                  <div class="wf-details">
+                    Resolves text inputs, dropdown options, and radio groups while checking <code>maxlength</code> and numeric rules. Non-resume details (DOB, work authorization, salary, notice period) are never guessed.
+                    <div class="wf-chips"><span class="wf-chip">Platform Detection</span><span class="wf-chip">Option Matching</span><span class="wf-chip">Constraint Checks</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="wf-node">
+                <div class="wf-rail"><div class="wf-bubble">5</div><div class="wf-stream"></div></div>
+                <div class="wf-card">
+                  <div class="wf-card-head">
+                    <h4>Module 4 & 5 — Chrome Extension & Human Approval</h4>
+                    <span class="wf-tag">Safe Autofill</span>
+                  </div>
+                  <p>One-click Manifest V3 side panel fills matching fields, highlights missing items in amber, and never auto-submits.</p>
+                  <div class="wf-details">
+                    Uses React/Vue/Angular-safe native value setters with input/change/blur events. Answer missing questions inline inside the side panel and save them straight back to your profile.
+                    <div class="wf-chips"><span class="wf-chip">Chrome MV3</span><span class="wf-chip">Green/Amber Highlights</span><span class="wf-chip">Manual Submit</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Core Capabilities -->
+          <div class="reveal">
+            <div class="home-sec-head">
+              <h3>What ApplyPilot AI Extracts & Protects</h3>
+              <p>Comprehensive profile intelligence paired with strict accuracy and human-in-the-loop safety guarantees.</p>
+            </div>
+            <div class="caps-grid">
+              <div class="cap-card">
+                <div class="cap-icon">👤</div>
+                <h4>Personal & Contact Links</h4>
+                <p>Extracts full name, email, phone, location, plus embedded LinkedIn, GitHub, Portfolio, LeetCode, Codeforces, and CodeChef URLs.</p>
+              </div>
+              <div class="cap-card">
+                <div class="cap-icon">🎓</div>
+                <h4>Education & Academics</h4>
+                <p>Cleanly separates college/school name, degree, branch/major, CGPA or percentage, and start/graduation years — even on compact single-line layouts.</p>
+              </div>
+              <div class="cap-card">
+                <div class="cap-icon">💼</div>
+                <h4>Experience & Projects</h4>
+                <p>Merges wrapped bullet lines, parses 2-line project headers accurately (keeping project names separate from tech stacks), and links repos automatically.</p>
+              </div>
+              <div class="cap-card">
+                <div class="cap-icon">🏆</div>
+                <h4>Skills, Certs & Achievements</h4>
+                <p>Handles compound headings (<em>Certifications & Recognition</em>, <em>Achievements & Leadership</em>) and parenthesis-aware skills like <code>AWS (EC2, S3, IAM, VPC)</code>.</p>
+              </div>
+              <div class="cap-card">
+                <div class="cap-icon">🛡️</div>
+                <h4>Never Guesses Sensitive Data</h4>
+                <p>Date of birth, work authorization, visa sponsorship, notice period, and expected salary are left blank until you provide them explicitly.</p>
+              </div>
+              <div class="cap-card">
+                <div class="cap-icon">⚡</div>
+                <h4>Reusable Custom Q&A Memory</h4>
+                <p>Answer recurring screening questions once in the dashboard or extension side panel — ApplyPilot matches and reuses them on future applications.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Deep-Dive Tabs -->
+          <div class="dive-card reveal">
+            <div class="dive-tabs">
+              <button class="dive-tab active" type="button" data-dive="portals">Supported Portals</button>
+              <button class="dive-tab" type="button" data-dive="extension">Chrome Extension Setup</button>
+              <button class="dive-tab" type="button" data-dive="stack">Tech Stack & Architecture</button>
+              <button class="dive-tab" type="button" data-dive="api">REST API Endpoints</button>
+            </div>
+
+            <div id="dive-portals" class="dive-pane active">
+              <div>
+                <h4 style="margin:0 0 8px">Universal Form Detection</h4>
+                <p class="muted-text" style="font-size:13px;line-height:1.6">
+                  ApplyPilot inspects standard HTML inputs, textareas, select dropdowns, radio groups, and file uploads across ATS platforms and generic career portals — with tailored platform detection for:
+                </p>
+                <div class="portal-pills">
+                  <span class="portal-pill">Greenhouse</span>
+                  <span class="portal-pill">Lever</span>
+                  <span class="portal-pill">Ashby</span>
+                  <span class="portal-pill">Workday</span>
+                  <span class="portal-pill">LinkedIn Jobs</span>
+                  <span class="portal-pill">Naukri</span>
+                  <span class="portal-pill">Internshala</span>
+                  <span class="portal-pill">Wellfound</span>
+                  <span class="portal-pill">Indeed</span>
+                  <span class="portal-pill">SmartRecruiters</span>
+                  <span class="portal-pill">Google Forms</span>
+                  <span class="portal-pill">Demo Portal</span>
+                </div>
+              </div>
+              <ul class="dive-list">
+                <li><strong>Green outline:</strong> field confidently matched and autofilled from your verified profile or Q&A bank.</li>
+                <li><strong>Amber dashed outline:</strong> missing or uncertain field — highlighted so you can answer inline and optionally save for next time.</li>
+                <li><strong>Blue dashed outline:</strong> resume or cover letter upload field — reminds you which active resume file to attach.</li>
+                <li><strong>Skipped safely:</strong> passwords, OTPs, CAPTCHAs, credit cards, and government IDs are never touched.</li>
+              </ul>
+            </div>
+
+            <div id="dive-extension" class="dive-pane">
+              <ul class="dive-list">
+                <li><strong>Step 1:</strong> Open Chrome and go to <code>chrome://extensions</code>.</li>
+                <li><strong>Step 2:</strong> Enable <strong>Developer mode</strong> in the top-right corner.</li>
+                <li><strong>Step 3:</strong> Click <strong>Load unpacked</strong> and select <code>D:\ApplyPilot_AI\extension</code>.</li>
+                <li><strong>Step 4:</strong> Pin <strong>ApplyPilot AI</strong>, open any job form (or <a href="/demo-form" target="_blank" style="color:#38bdf8">/demo-form</a>), and click <strong>Auto Fill Forms</strong>.</li>
+              </ul>
+              <ul class="dive-list">
+                <li><strong>3D flip AP logo:</strong> click the logo in the extension header to flip between the monogram and verified-document icons.</li>
+                <li><strong>Light & Dark mode:</strong> persistent toggle stored across browser restarts.</li>
+                <li><strong>One-click navigation:</strong> jump straight to <em>Manage Profile</em> or <em>Activity Logs</em> right from the 4-tile grid.</li>
+                <li><strong>Human approval:</strong> always review every answer and click Submit yourself.</li>
+              </ul>
+            </div>
+
+            <div id="dive-stack" class="dive-pane">
+              <ul class="dive-list">
+                <li><strong>Backend:</strong> FastAPI + Uvicorn + Pydantic v2 + SQLAlchemy 2.</li>
+                <li><strong>Orchestration:</strong> LangGraph state pipelines (<code>resume_graph.py</code> & <code>form_graph.py</code>).</li>
+                <li><strong>Document Parsing:</strong> PyMuPDF (optional) → pdfplumber → pypdf → python-docx → Tesseract OCR fallback.</li>
+                <li><strong>AI Refinement (Optional):</strong> Ollama local LLM structured JSON extraction.</li>
+              </ul>
+              <ul class="dive-list">
+                <li><strong>Storage:</strong> Local SQLite out of the box; optional Supabase PostgreSQL + private Storage bucket.</li>
+                <li><strong>Extension:</strong> Chrome Manifest V3 with Side Panel API & React/Vue-safe event dispatch.</li>
+                <li><strong>Verification:</strong> Side-by-side dashboard with PDF preview, parsed section viewer, and confidence scoring.</li>
+                <li><strong>Tests:</strong> Automated pytest suite covering extraction, validation, confirmation, fill plans, and tracking.</li>
+              </ul>
+            </div>
+
+            <div id="dive-api" class="dive-pane">
+              <pre class="code-box">GET    /api/v1/resumes
+POST   /api/v1/resumes/upload?auto_extract=true
+POST   /api/v1/resumes/{id}/extract
+GET    /api/v1/resumes/{id}/extraction
+PATCH  /api/v1/resumes/{id}/activate
+GET    /api/v1/profile
+PATCH  /api/v1/profile/confirm
+PATCH  /api/v1/profile
+GET    /api/v1/profile/missing
+POST   /api/v1/profile/custom-answers
+POST   /api/v1/forms/analyze
+POST   /api/v1/forms/fill-plan
+POST   /api/v1/applications</pre>
+              <div>
+                <h4 style="margin:0 0 8px">Interactive Swagger Docs</h4>
+                <p class="muted-text" style="font-size:13px;line-height:1.6">
+                  Every endpoint is strictly typed with Pydantic schemas and documented live in FastAPI. Test uploads, extraction, profile confirmation, and form fill plans directly from the browser.
+                </p>
+                <a class="btn btn-primary btn-sm" href="/docs" target="_blank" style="text-decoration:none;margin-top:10px">Open /docs ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ Accordion -->
+          <div class="reveal">
+            <div class="home-sec-head">
+              <h3>Frequently Asked Questions</h3>
+            </div>
+            <div class="faq-list">
+              <div class="faq-item">
+                <button class="faq-q" type="button"><span>Can I use ApplyPilot AI without uploading a resume?</span><span class="faq-plus">+</span></button>
+                <div class="faq-a">Yes. Click <strong>Create Profile Manually</strong> right from the hero banner or the Resumes tab to fill every category by hand and save it as your verified profile. You can also upload a resume later whenever you want.</div>
+              </div>
+              <div class="faq-item">
+                <button class="faq-q" type="button"><span>Does ApplyPilot automatically submit my job applications?</span><span class="faq-plus">+</span></button>
+                <div class="faq-a">No — never. ApplyPilot autofills matching fields, highlights anything missing or uncertain in amber, reminds you to attach your resume file, and leaves final review and clicking Submit completely in your hands.</div>
+              </div>
+              <div class="faq-item">
+                <button class="faq-q" type="button"><span>Where is my resume and profile data stored?</span><span class="faq-plus">+</span></button>
+                <div class="faq-a">By default, everything stays locally on your computer inside <code>backend/data/</code> (excluded by <code>.gitignore</code>). When you want cloud sync, switch to Supabase PostgreSQL and private Storage using <code>backend/supabase_schema.sql</code>.</div>
+              </div>
+              <div class="faq-item">
+                <button class="faq-q" type="button"><span>Why does ApplyPilot leave salary, DOB, and work authorization blank?</span><span class="faq-plus">+</span></button>
+                <div class="faq-a">Resumes rarely include those fields and guessing them risks inaccurate applications. Enter them once under <strong>Missing Info & Q&A</strong> (or inline in the Chrome extension) and ApplyPilot will reuse them accurately.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom CTA -->
+          <div class="home-cta-banner reveal">
+            <h3>Ready to stop re-typing the same job application?</h3>
+            <p>Upload your resume once or build a manual profile — then test live autofill on the built-in demo job portal.</p>
+            <div class="home-ctas">
+              <button class="btn btn-lg btn-glow" type="button" data-goto-tab="upload">⇪ Go to Resume Upload</button>
+              <button class="btn btn-lg btn-ghost" type="button" data-goto-tab="review">✦ Open Profile Editor</button>
+              <a class="btn btn-lg btn-ghost" href="/demo-form" target="_blank" style="text-decoration:none">↗ Launch Demo Form</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- TAB 1: UPLOAD & RESUME VERSIONS -->
-      <section id="tab-upload" class="tab-panel active">
+      <section id="tab-upload" class="tab-panel">
         <div class="hero-card">
           <div class="dropzone" id="dropzone">
             <input type="file" id="file-input" accept=".pdf,.docx" hidden />
@@ -365,5 +665,6 @@
   </div>
 
   <script src="/static/app.js"></script>
+  <script src="/static/home.js"></script>
 </body>
 </html>
