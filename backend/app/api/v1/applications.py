@@ -51,21 +51,45 @@ def save_application(
     db: Session = Depends(get_db),
 ) -> ApplicationResponse:
     profile_rec = get_or_create_profile_record(db)
-    rec = ApplicationRecord(
-        resume_id=payload.resume_id or profile_rec.active_resume_id,
-        job_title=payload.job_title,
-        company=payload.company,
-        job_url=payload.job_url,
-        platform=payload.platform,
-        status=payload.status,
-        fields_total=payload.fields_total,
-        fields_filled=payload.fields_filled,
-        fields_missing=payload.fields_missing,
-        answers_json=json.dumps(payload.answers),
-        notes=payload.notes,
-        applied_at=datetime.now(timezone.utc) if payload.status == "submitted" else None,
+
+    # Upsert existing draft row for the same job_url to avoid duplicates on repeat autofills
+    existing = (
+        db.query(ApplicationRecord)
+        .filter(
+            ApplicationRecord.job_url == payload.job_url,
+            ApplicationRecord.status == "draft_autofilled",
+        )
+        .first()
     )
-    db.add(rec)
+    if existing and payload.status == "draft_autofilled":
+        existing.resume_id = payload.resume_id or profile_rec.active_resume_id or existing.resume_id
+        existing.job_title = payload.job_title or existing.job_title
+        existing.company = payload.company or existing.company
+        existing.platform = payload.platform or existing.platform
+        existing.fields_total = payload.fields_total
+        existing.fields_filled = payload.fields_filled
+        existing.fields_missing = payload.fields_missing
+        existing.answers_json = json.dumps(payload.answers)
+        if payload.notes:
+            existing.notes = payload.notes
+        rec = existing
+    else:
+        rec = ApplicationRecord(
+            resume_id=payload.resume_id or profile_rec.active_resume_id,
+            job_title=payload.job_title,
+            company=payload.company,
+            job_url=payload.job_url,
+            platform=payload.platform,
+            status=payload.status,
+            fields_total=payload.fields_total,
+            fields_filled=payload.fields_filled,
+            fields_missing=payload.fields_missing,
+            answers_json=json.dumps(payload.answers),
+            notes=payload.notes,
+            applied_at=datetime.now(timezone.utc) if payload.status == "submitted" else None,
+        )
+        db.add(rec)
+
     db.commit()
     db.refresh(rec)
     return _to_response(rec)
