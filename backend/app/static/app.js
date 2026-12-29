@@ -245,10 +245,17 @@
       )
       .join("");
     const linksHtml = data.links_found?.length
-      ? `<div class="section-card"><h5>Embedded Links Detected (${data.links_found.length})</h5><pre>${data.links_found.map(escapeHtml).join("\n")}</pre></div>`
+      ? `<div class="section-card"><h5>Embedded Links Detected (${data.links_found.length})</h5><div class="detected-links-list">${data.links_found
+          .map((lnk) => {
+            const safe = /^https?:\/\//i.test(lnk) ? lnk : `https://${lnk}`;
+            return `<a class="detected-link" href="${escapeHtml(safe)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lnk)} ↗</a>`;
+          })
+          .join("")}</div></div>`
       : "";
     $("#left-sections").innerHTML = secHtml + linksHtml || `<p class="empty-state">No sections detected.</p>`;
     $("#raw-text-box").textContent = data.raw_text || "";
+    $("#restore-resume-btn")?.classList.add("hidden");
+    $("#reextract-btn")?.classList.remove("hidden");
 
     populateProfileEditor(state.workingProfile);
   }
@@ -272,6 +279,7 @@
     $("#lk-leetcode").value = p.profiles.leetcode || "";
     $("#lk-codeforces").value = p.profiles.codeforces || "";
     $("#lk-codechef").value = p.profiles.codechef || "";
+    syncAllProfileLinkAnchors();
 
     $("#sk-languages").value = (p.skills.languages || []).join(", ");
     $("#sk-frameworks").value = (p.skills.frameworks || []).join(", ");
@@ -327,24 +335,26 @@
           </div>`;
         }
         if (kind === "projects") {
+          const pUrl = normalizeHref(item.url);
           return `<div class="repeat-item" data-kind="${kind}" data-idx="${idx}">
             <div class="repeat-item-head"><span>Project #${idx + 1}</span><button type="button" class="btn btn-danger btn-sm" data-remove="${kind}:${idx}">Remove</button></div>
             <div class="grid-2">
               <label class="field">Project Name<input data-f="name" value="${escapeHtml(item.name)}" /></label>
-              <label class="field">URL<input data-f="url" value="${escapeHtml(item.url)}" /></label>
+              <div class="field"><label>URL</label><div class="input-with-link"><input data-f="url" value="${escapeHtml(item.url)}" /><a class="open-url-btn ${pUrl ? "" : "is-disabled"}" href="${escapeHtml(pUrl || "#")}" target="_blank" rel="noopener noreferrer" data-dynamic-open="true" title="Open project URL">↗</a></div></div>
             </div>
             <label class="field" style="margin-top:8px">Technologies (comma-separated)<input data-f="technologies" value="${escapeHtml((item.technologies || []).join(", "))}" /></label>
             <label class="field" style="margin-top:8px">Description<textarea rows="2" data-f="description">${escapeHtml(item.description)}</textarea></label>
           </div>`;
         }
         if (kind === "certifications") {
+          const cUrl = normalizeHref(item.credential_url);
           return `<div class="repeat-item" data-kind="${kind}" data-idx="${idx}">
             <div class="repeat-item-head"><span>Certification #${idx + 1}</span><button type="button" class="btn btn-danger btn-sm" data-remove="${kind}:${idx}">Remove</button></div>
             <div class="grid-2">
               <label class="field">Certificate Name<input data-f="name" value="${escapeHtml(item.name)}" /></label>
               <label class="field">Issuer<input data-f="issuer" value="${escapeHtml(item.issuer)}" /></label>
               <label class="field">Issue Date<input data-f="issue_date" value="${escapeHtml(item.issue_date)}" /></label>
-              <label class="field">URL<input data-f="credential_url" value="${escapeHtml(item.credential_url)}" /></label>
+              <div class="field"><label>URL</label><div class="input-with-link"><input data-f="credential_url" value="${escapeHtml(item.credential_url)}" /><a class="open-url-btn ${cUrl ? "" : "is-disabled"}" href="${escapeHtml(cUrl || "#")}" target="_blank" rel="noopener noreferrer" data-dynamic-open="true" title="Open certificate URL">↗</a></div></div>
             </div>
           </div>`;
         }
@@ -608,21 +618,40 @@
   });
 
   // ---- Applications ----
-  async function loadApplications() {
-    const apps = await apiFetch("/applications");
+  let allAppsCache = [];
+
+  function renderApplicationsTable() {
+    const q = ($("#apps-search")?.value || "").trim().toLowerCase();
+    const filtered = q
+      ? allAppsCache.filter((a) =>
+          `${a.job_title} ${a.company} ${a.platform} ${a.status}`.toLowerCase().includes(q)
+        )
+      : allAppsCache;
+
+    // Update live stats strip
+    const countOf = (st) => allAppsCache.filter((a) => a.status === st).length;
+    if ($("#stat-total")) $("#stat-total").textContent = String(allAppsCache.length);
+    if ($("#stat-draft")) $("#stat-draft").textContent = String(countOf("draft_autofilled"));
+    if ($("#stat-submitted")) $("#stat-submitted").textContent = String(countOf("submitted"));
+    if ($("#stat-interview")) $("#stat-interview").textContent = String(countOf("interview"));
+    if ($("#stat-offer")) $("#stat-offer").textContent = String(countOf("offer"));
+
     const tbody = $("#apps-tbody");
-    if (!apps.length) {
-      tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No applications logged yet. Open the Demo Job Form and click Autofill in the Chrome extension!</td></tr>`;
+    if (!filtered.length) {
+      tbody.innerHTML = allAppsCache.length
+        ? `<tr><td colspan="6" class="empty-state">No matching applications for "${escapeHtml(q)}".</td></tr>`
+        : `<tr><td colspan="6" class="empty-state">No applications logged yet. Open <a href="/demo-form" target="_blank" style="color:#38bdf8">Demo Job Form</a> and click <strong>Auto Fill Forms</strong> in the Chrome extension — or add a job above!</td></tr>`;
       return;
     }
-    tbody.innerHTML = apps
+
+    tbody.innerHTML = filtered
       .map(
         (a) => `<tr>
           <td><strong>${escapeHtml(a.job_title || "Untitled Role")}</strong><br/><span class="muted-text">${escapeHtml(a.company || "—")}</span></td>
           <td><span class="pill pill-muted">${escapeHtml(a.platform)}</span></td>
-          <td>${a.fields_filled}/${a.fields_total} filled · ${a.fields_missing} missing</td>
+          <td>${a.fields_total > 0 ? `${a.fields_filled}/${a.fields_total} filled · ${a.fields_missing} missing` : "Manual entry"}</td>
           <td>
-            <select data-app-status="${a.id}" style="background:#0c1322;color:#e5edf7;border:1px solid #243046;border-radius:6px;padding:4px 7px;">
+            <select class="status-select" data-app-status="${a.id}">
               ${["draft_autofilled", "submitted", "interview", "offer", "rejected"]
                 .map((s) => `<option value="${s}" ${a.status === s ? "selected" : ""}>${s}</option>`)
                 .join("")}
@@ -630,8 +659,11 @@
           </td>
           <td class="muted-text">${new Date(a.created_at).toLocaleDateString()}</td>
           <td>
-            <a href="${escapeHtml(a.job_url)}" target="_blank">Open</a>
-            &nbsp;·&nbsp;
+            ${
+              a.job_url && /^https?:\/\//i.test(a.job_url)
+                ? `<a href="${escapeHtml(a.job_url)}" target="_blank" rel="noopener noreferrer">Open ↗</a> &nbsp;·&nbsp;`
+                : `<span class="muted-text">No URL</span> &nbsp;·&nbsp;`
+            }
             <button class="btn btn-danger btn-sm" data-del-app="${a.id}" type="button">✕</button>
           </td>
         </tr>`
@@ -640,17 +672,69 @@
 
     tbody.querySelectorAll("select[data-app-status]").forEach((sel) => {
       sel.addEventListener("change", async () => {
-        await apiFetch(`/applications/${sel.dataset.appStatus}/status?new_status=${encodeURIComponent(sel.value)}`, { method: "PATCH" });
-        toast("Application status updated.", "success");
+        try {
+          await apiFetch(`/applications/${sel.dataset.appStatus}/status?new_status=${encodeURIComponent(sel.value)}`, { method: "PATCH" });
+          const item = allAppsCache.find((x) => x.id === sel.dataset.appStatus);
+          if (item) item.status = sel.value;
+          renderApplicationsTable();
+          toast("Application status updated.", "success");
+        } catch (err) {
+          toast(err.message, "error");
+        }
       });
     });
     tbody.querySelectorAll("button[data-del-app]").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        await apiFetch(`/applications/${btn.dataset.delApp}`, { method: "DELETE" });
-        await loadApplications();
+        try {
+          await apiFetch(`/applications/${btn.dataset.delApp}`, { method: "DELETE" });
+          toast("Application deleted.");
+          await loadApplications();
+        } catch (err) {
+          toast(err.message, "error");
+        }
       });
     });
   }
+
+  async function loadApplications() {
+    allAppsCache = await apiFetch("/applications");
+    renderApplicationsTable();
+  }
+
+  $("#apps-search")?.addEventListener("input", renderApplicationsTable);
+
+  $("#manual-app-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const job_title = $("#ma-title").value.trim();
+    const company = $("#ma-company").value.trim();
+    const job_url = normalizeHref($("#ma-url").value);
+    const status = $("#ma-status").value;
+    if (!job_title || !company || !job_url) return;
+    try {
+      await apiFetch("/applications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          job_title,
+          company,
+          job_url,
+          platform: "manual",
+          status,
+          fields_total: 0,
+          fields_filled: 0,
+          fields_missing: 0,
+          answers: {},
+        }),
+      });
+      $("#ma-title").value = "";
+      $("#ma-company").value = "";
+      $("#ma-url").value = "";
+      toast("Job logged to Applications tracker!", "success");
+      await loadApplications();
+    } catch (err) {
+      toast(err.message, "error");
+    }
+  });
 
   function blankProfile() {
     return {
@@ -682,25 +766,116 @@
 
   function openManualProfileMode(resetBlank = false) {
     if (resetBlank && !confirm("Start a blank manual profile? Unsaved edits will be replaced.")) return;
+
+    const hasActiveResume = Boolean(state.profileResponse?.active_resume_id);
     if (resetBlank) {
       state.currentResumeId = null;
       state.workingProfile = blankProfile();
-    } else if (!state.workingProfile) {
+      $("#review-confidence").textContent = "Mode: Blank Manual Profile";
+      $("#review-parser").textContent = "No resume required";
+      $("#review-resume-name").textContent = "Manual Entry";
+      $("#validation-warnings").innerHTML =
+        "<strong>Blank Manual Profile Mode:</strong> Fill in your details on the right and click <em>Confirm & Save Verified Profile</em>. You can also upload a resume later anytime.";
+      $("#validation-warnings").classList.remove("hidden");
+      $("#resume-iframe").src = "about:blank";
+      $("#resume-iframe").classList.add("hidden");
+      $("#docx-preview-note").textContent = "Blank manual profile mode — no resume file attached. Fill the structured form on the right and save!";
+      $("#docx-preview-note").classList.remove("hidden");
+      $("#left-sections").innerHTML = `<p class="empty-state">Manual profile mode — no extracted sections to display.</p>`;
+      $("#raw-text-box").textContent = "";
+      $("#reextract-btn")?.classList.add("hidden");
+      $("#restore-resume-btn")?.classList.toggle("hidden", !hasActiveResume);
+    } else if (state.currentExtraction && state.currentResumeId) {
+      // Preserve the active resume preview & parsed sections cleanly while letting the user edit!
+      state.workingProfile = structuredClone(state.profileResponse?.profile || state.currentExtraction.extracted_profile);
+      renderExtractionWorkbench(state.currentExtraction);
+      $("#validation-warnings").innerHTML =
+        "<strong>Profile Edit Mode:</strong> Your active resume is shown on the left for reference. Edit any field on the right (or click <em>Blank Manual Profile</em> to start empty) and click <em>Confirm & Save Verified Profile</em>.";
+      $("#validation-warnings").classList.remove("hidden");
+    } else {
       state.workingProfile = structuredClone(state.profileResponse?.profile || blankProfile());
+      $("#review-confidence").textContent = "Mode: Manual Profile";
+      $("#review-parser").textContent = "No resume uploaded";
+      $("#review-resume-name").textContent = "Manual Entry";
+      $("#validation-warnings").innerHTML =
+        "<strong>Manual Profile Mode:</strong> Fill in your details on the right and click <em>Confirm & Save Verified Profile</em>.";
+      $("#validation-warnings").classList.remove("hidden");
+      $("#resume-iframe").src = "about:blank";
+      $("#resume-iframe").classList.add("hidden");
+      $("#docx-preview-note").textContent = "Manual profile mode — no resume file uploaded yet. Fill the structured form on the right and save!";
+      $("#docx-preview-note").classList.remove("hidden");
+      $("#reextract-btn")?.classList.add("hidden");
+      $("#restore-resume-btn")?.classList.toggle("hidden", !hasActiveResume);
     }
-    $("#review-confidence").textContent = "Mode: Manual Profile";
-    $("#review-parser").textContent = state.currentResumeId ? "Linked to active resume" : "No resume required";
-    $("#review-resume-name").textContent = resetBlank ? "Blank Profile" : "Manual Edit";
-    $("#validation-warnings").innerHTML =
-      "<strong>Manual Profile Mode:</strong> Fill in your details on the right and click <em>Confirm & Save Verified Profile</em>. You can also upload a resume later anytime.";
-    $("#validation-warnings").classList.remove("hidden");
-    $("#resume-iframe").src = "about:blank";
-    $("#resume-iframe").classList.add("hidden");
-    $("#docx-preview-note").textContent = "Manual profile mode — no resume file attached. Fill the structured form on the right and save!";
-    $("#docx-preview-note").classList.remove("hidden");
+
     populateProfileEditor(state.workingProfile);
     switchTab("review");
   }
+
+  // Clickable topbar status pills & restore-resume button
+  $("#active-resume-pill")?.addEventListener("click", async () => {
+    const rid = state.profileResponse?.active_resume_id;
+    if (rid) {
+      await openResumeReview(rid);
+    } else {
+      switchTab("upload");
+    }
+  });
+  $("#verified-pill")?.addEventListener("click", () => switchTab("review"));
+  $("#completeness-pill")?.addEventListener("click", () => switchTab("missing"));
+  $("#restore-resume-btn")?.addEventListener("click", async () => {
+    const rid = state.profileResponse?.active_resume_id;
+    if (rid) {
+      await openResumeReview(rid);
+      toast("Active resume restored!", "success");
+    }
+  });
+
+  // ---- URL Helpers & Real Clickable Anchor Sync ----
+  function normalizeHref(raw) {
+    const val = String(raw || "").trim();
+    if (!val) return "";
+    return /^https?:\/\//i.test(val) ? val : `https://${val}`;
+  }
+
+  const PROFILE_LINK_IDS = ["lk-linkedin", "lk-github", "lk-portfolio", "lk-leetcode", "lk-codeforces", "lk-codechef"];
+  function syncLinkAnchor(inputId) {
+    const inp = document.getElementById(inputId);
+    const a = document.getElementById(`open-${inputId}`);
+    if (!inp || !a) return;
+    const href = normalizeHref(inp.value);
+    a.href = href || "#";
+    a.classList.toggle("is-disabled", !href);
+  }
+  function syncAllProfileLinkAnchors() {
+    PROFILE_LINK_IDS.forEach(syncLinkAnchor);
+  }
+
+  PROFILE_LINK_IDS.forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", () => syncLinkAnchor(id));
+  });
+
+  // Sync dynamic project/certification URL anchors while typing
+  document.addEventListener("input", (e) => {
+    const inp = e.target;
+    if (!inp || (inp.dataset?.f !== "url" && inp.dataset?.f !== "credential_url")) return;
+    const a = inp.parentElement?.querySelector("a[data-dynamic-open]");
+    if (!a) return;
+    const href = normalizeHref(inp.value);
+    a.href = href || "#";
+    a.classList.toggle("is-disabled", !href);
+  });
+
+  // Guard empty link anchors so they show a helpful toast instead of jumping to #
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a.open-url-btn");
+    if (!a) return;
+    const href = a.getAttribute("href") || "";
+    if (!href || href === "#") {
+      e.preventDefault();
+      toast("No URL entered in this field yet.", "error");
+    }
+  });
 
   $("#manual-profile-btn")?.addEventListener("click", (e) => {
     e.stopPropagation();

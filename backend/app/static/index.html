@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ApplyPilot AI — Resume-First Profile & Autofill Studio</title>
   <link rel="icon" type="image/png" href="/static/assets/logo.png" />
-  <link rel="stylesheet" href="/static/styles.css" />
-  <link rel="stylesheet" href="/static/home.css" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261229b" />
+  <link rel="stylesheet" href="/static/home.css?v=20261229b" />
 </head>
 <body>
   <!-- Fixed background image + live top-to-bottom waterfall canvas -->
@@ -69,9 +69,9 @@
           <p id="page-subtitle" class="subtitle">Upload once. Extract everything. Autofill intelligently.</p>
         </div>
         <div class="topbar-status">
-          <div id="active-resume-pill" class="pill pill-muted">No active resume</div>
-          <div id="verified-pill" class="pill pill-amber">Unverified</div>
-          <div id="completeness-pill" class="pill pill-blue">0% Complete</div>
+          <button id="active-resume-pill" class="pill pill-muted pill-btn" type="button" title="Open active resume in Review & Profile">No active resume</button>
+          <button id="verified-pill" class="pill pill-amber pill-btn" type="button" title="Open profile verification">Unverified</button>
+          <button id="completeness-pill" class="pill pill-blue pill-btn" type="button" title="View missing fields & Q&A">0% Complete</button>
           <button id="dash-theme-toggle" class="btn btn-ghost btn-sm" type="button" title="Toggle Light / Dark Mode">🌙</button>
         </div>
       </header>
@@ -385,13 +385,13 @@ POST   /api/v1/applications</pre>
           </div>
 
           <div class="workflow-strip">
-            <div class="wf-step"><strong>1</strong> Upload PDF/DOCX</div>
+            <button class="wf-step wf-step-btn" type="button" data-goto-tab="upload"><strong>1</strong> Upload PDF/DOCX</button>
             <div class="wf-arrow">→</div>
-            <div class="wf-step"><strong>2</strong> Extract & Normalize</div>
+            <button class="wf-step wf-step-btn" type="button" data-goto-tab="review"><strong>2</strong> Extract & Normalize</button>
             <div class="wf-arrow">→</div>
-            <div class="wf-step"><strong>3</strong> Confirm Profile</div>
+            <button class="wf-step wf-step-btn" type="button" data-goto-tab="missing"><strong>3</strong> Confirm & Fill Gaps</button>
             <div class="wf-arrow">→</div>
-            <div class="wf-step"><strong>4</strong> Chrome Autofill</div>
+            <a class="wf-step wf-step-btn" href="/demo-form" target="_blank" style="text-decoration:none"><strong>4</strong> Chrome Autofill ↗</a>
           </div>
         </div>
 
@@ -415,6 +415,7 @@ POST   /api/v1/applications</pre>
             <span id="review-resume-name" class="muted-text"></span>
           </div>
           <div class="review-actions">
+            <button class="btn btn-ghost btn-sm hidden" id="restore-resume-btn" type="button">📄 View Active Resume</button>
             <button class="btn btn-ghost btn-sm" id="new-manual-btn" type="button">✎ Blank Manual Profile</button>
             <button class="btn btn-ghost btn-sm" id="reextract-btn" type="button">Re-run Extraction</button>
             <button class="btn btn-success" id="confirm-profile-btn" type="button">✓ Confirm & Save Verified Profile</button>
@@ -486,12 +487,12 @@ POST   /api/v1/applications</pre>
             <div class="editor-section">
               <div class="editor-section-head"><h4>Profiles & Coding Links</h4></div>
               <div class="grid-2">
-                <label class="field">LinkedIn<input id="lk-linkedin" type="url" placeholder="https://linkedin.com/in/..." /></label>
-                <label class="field">GitHub<input id="lk-github" type="url" placeholder="https://github.com/..." /></label>
-                <label class="field">Portfolio / Website<input id="lk-portfolio" type="url" placeholder="https://..." /></label>
-                <label class="field">LeetCode<input id="lk-leetcode" type="url" placeholder="https://leetcode.com/..." /></label>
-                <label class="field">Codeforces<input id="lk-codeforces" type="url" placeholder="https://codeforces.com/..." /></label>
-                <label class="field">CodeChef<input id="lk-codechef" type="url" placeholder="https://codechef.com/..." /></label>
+                <div class="field"><label for="lk-linkedin">LinkedIn</label><div class="input-with-link"><input id="lk-linkedin" type="url" placeholder="https://linkedin.com/in/..." /><a id="open-lk-linkedin" class="open-url-btn" href="#" target="_blank" rel="noopener noreferrer" data-open-input="lk-linkedin" title="Open LinkedIn">↗</a></div></div>
+                <div class="field"><label for="lk-github">GitHub</label><div class="input-with-link"><input id="lk-github" type="url" placeholder="https://github.com/..." /><a id="open-lk-github" class="open-url-btn" href="#" target="_blank" rel="noopener noreferrer" data-open-input="lk-github" title="Open GitHub">↗</a></div></div>
+                <div class="field"><label for="lk-portfolio">Portfolio / Website</label><div class="input-with-link"><input id="lk-portfolio" type="url" placeholder="https://..." /><a id="open-lk-portfolio" class="open-url-btn" href="#" target="_blank" rel="noopener noreferrer" data-open-input="lk-portfolio" title="Open Portfolio">↗</a></div></div>
+                <div class="field"><label for="lk-leetcode">LeetCode</label><div class="input-with-link"><input id="lk-leetcode" type="url" placeholder="https://leetcode.com/..." /><a id="open-lk-leetcode" class="open-url-btn" href="#" target="_blank" rel="noopener noreferrer" data-open-input="lk-leetcode" title="Open LeetCode">↗</a></div></div>
+                <div class="field"><label for="lk-codeforces">Codeforces</label><div class="input-with-link"><input id="lk-codeforces" type="url" placeholder="https://codeforces.com/..." /><a id="open-lk-codeforces" class="open-url-btn" href="#" target="_blank" rel="noopener noreferrer" data-open-input="lk-codeforces" title="Open Codeforces">↗</a></div></div>
+                <div class="field"><label for="lk-codechef">CodeChef</label><div class="input-with-link"><input id="lk-codechef" type="url" placeholder="https://codechef.com/..." /><a id="open-lk-codechef" class="open-url-btn" href="#" target="_blank" rel="noopener noreferrer" data-open-input="lk-codechef" title="Open CodeChef">↗</a></div></div>
               </div>
             </div>
 
@@ -634,13 +635,46 @@ POST   /api/v1/applications</pre>
 
       <!-- TAB 4: APPLICATIONS TRACKER -->
       <section id="tab-applications" class="tab-panel">
+        <div class="apps-stats" id="apps-stats">
+          <div class="stat-box"><strong id="stat-total">0</strong><span>Total</span></div>
+          <div class="stat-box"><strong id="stat-draft">0</strong><span>Draft / Autofilled</span></div>
+          <div class="stat-box"><strong id="stat-submitted">0</strong><span>Submitted</span></div>
+          <div class="stat-box"><strong id="stat-interview">0</strong><span>Interview</span></div>
+          <div class="stat-box"><strong id="stat-offer">0</strong><span>Offer</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Log a Job Manually</h3>
+              <p class="muted-text">Add jobs you applied to directly, or let the Chrome extension auto-log every autofill.</p>
+            </div>
+          </div>
+          <form id="manual-app-form" class="manual-app-form">
+            <input id="ma-title" type="text" placeholder="Job Title (e.g. SDE Intern)" required />
+            <input id="ma-company" type="text" placeholder="Company (e.g. Google)" required />
+            <input id="ma-url" type="url" placeholder="https://careers.company.com/job/..." required />
+            <select id="ma-status">
+              <option value="draft_autofilled">draft_autofilled</option>
+              <option value="submitted" selected>submitted</option>
+              <option value="interview">interview</option>
+              <option value="offer">offer</option>
+              <option value="rejected">rejected</option>
+            </select>
+            <button class="btn btn-primary" type="submit">+ Add Job</button>
+          </form>
+        </div>
+
         <div class="card">
           <div class="card-header">
             <div>
               <h3>Tracked Job Applications</h3>
-              <p class="muted-text">Logged automatically when you autofill with the Chrome extension.</p>
+              <p class="muted-text">Logged automatically when you click <em>Auto Fill Forms</em> in the Chrome extension (deduplicated per URL).</p>
             </div>
-            <button class="btn btn-ghost btn-sm" id="refresh-apps-btn" type="button">Refresh</button>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <input id="apps-search" type="search" placeholder="Search role or company..." class="apps-search" />
+              <button class="btn btn-ghost btn-sm" id="refresh-apps-btn" type="button">Refresh</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table class="apps-table">
@@ -664,7 +698,7 @@ POST   /api/v1/applications</pre>
     </main>
   </div>
 
-  <script src="/static/app.js"></script>
-  <script src="/static/home.js"></script>
+  <script src="/static/app.js?v=20261229b"></script>
+  <script src="/static/home.js?v=20261229b"></script>
 </body>
 </html>
