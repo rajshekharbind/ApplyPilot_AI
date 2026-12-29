@@ -165,7 +165,16 @@
           actions: analysis.fields,
         });
         const filledNow = res?.filledCount ?? 0;
-        showToast(`Autofilled ${filledNow} field(s)! Review amber missing fields.`, "ok");
+        let logged = false;
+        if (filledNow > 0) {
+          logged = await saveApplication(true);
+        }
+        showToast(
+          logged
+            ? `Autofilled ${filledNow} field(s) & logged to Activity Logs!`
+            : `Autofilled ${filledNow} field(s)! Review amber missing fields.`,
+          "ok"
+        );
       } else {
         showToast(`Scanned ${analysis.total_fields} fields (${analysis.readiness_score}% ready).`, "ok");
       }
@@ -284,8 +293,11 @@
     });
   }
 
-  async function saveApplication() {
-    if (!lastAnalysis) return showToast("Analyze a form first.", "err");
+  async function saveApplication(silent = false) {
+    if (!lastAnalysis) {
+      if (!silent) showToast("Analyze a form first.", "err");
+      return false;
+    }
     const answers = {};
     lastAnalysis.fields.forEach((f) => {
       if (f.value) answers[f.label] = f.value;
@@ -306,9 +318,11 @@
           answers,
         }),
       });
-      showToast("Application saved to Activity Logs!", "ok");
+      if (!silent) showToast("Application saved to Activity Logs!", "ok");
+      return true;
     } catch (err) {
-      showToast(err.message, "err");
+      if (!silent) showToast(err.message, "err");
+      return false;
     }
   }
 
@@ -318,7 +332,7 @@
   $("#manage-profile-btn").addEventListener("click", () => chrome.tabs.create({ url: `${apiBase}/#review` }));
   $("#activity-logs-btn").addEventListener("click", () => chrome.tabs.create({ url: `${apiBase}/#applications` }));
   $("#open-dash-strip").addEventListener("click", () => chrome.tabs.create({ url: apiBase }));
-  $("#save-app-btn").addEventListener("click", saveApplication);
+  $("#save-app-btn").addEventListener("click", () => saveApplication(false));
 
   $("#save-url-btn").addEventListener("click", async () => {
     const val = $("#api-url-input").value.trim().replace(/\/+$/, "");
