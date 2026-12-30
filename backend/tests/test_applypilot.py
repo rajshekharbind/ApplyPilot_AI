@@ -18,6 +18,8 @@ TEST_DATA.mkdir(parents=True, exist_ok=True)
 os.environ["DATABASE_URL"] = f"sqlite:///{(TEST_DATA / 'test_applypilot.db').as_posix()}"
 os.environ["UPLOAD_DIR"] = str(TEST_DATA / "uploads")
 os.environ["OLLAMA_ENABLED"] = "false"
+os.environ["API_KEY"] = ""
+os.environ["STORAGE_MODE"] = "local"
 
 from app.core.database import Base, engine  # noqa: E402
 from app.main import app  # noqa: E402
