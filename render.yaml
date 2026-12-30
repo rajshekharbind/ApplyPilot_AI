@@ -1,0 +1,29 @@
+# ApplyPilot AI — Render Blueprint (single service serves API + Dashboard + Demo Form)
+services:
+  - type: web
+    name: applypilot-ai
+    runtime: python
+    rootDir: backend
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_NAME
+        value: ApplyPilot AI
+      - key: ENV
+        value: production
+      - key: STORAGE_MODE
+        value: supabase
+      - key: SUPABASE_BUCKET
+        value: resumes
+      - key: OLLAMA_ENABLED
+        value: "false"
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
