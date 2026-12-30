@@ -12,7 +12,7 @@ from app.agents.resume_graph import run_resume_extraction_graph
 from app.core.database import ResumeRecord, get_db, new_id
 from app.core.security import validate_upload_file, verify_api_key
 from app.profile.profile_service import get_or_create_profile_record, resume_to_summary
-from app.resume.upload import save_resume_bytes
+from app.resume.upload import restore_from_supabase_if_missing, save_resume_bytes
 from app.schemas.resume import (
     ResumeExtractionResponse,
     ResumeSummary,
@@ -24,11 +24,11 @@ router = APIRouter(prefix="/resumes", tags=["Resumes"], dependencies=[Depends(ve
 
 
 def _run_and_persist_extraction(db: Session, rec: ResumeRecord) -> ResumeExtractionResponse:
-    file_path = Path(rec.storage_path)
+    file_path = restore_from_supabase_if_missing(rec.storage_path)
     if not file_path.exists():
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Stored resume file was not found on disk.",
+            detail="Stored resume file was not found on disk or in cloud storage.",
         )
 
     state = run_resume_extraction_graph(str(file_path), rec.file_ext)
@@ -80,35 +80,58 @@ async def upload_resume(
     ext = validate_upload_file(file.filename or "", file.content_type, len(data))
 
     resume_id = new_id()
-    storage_path, sha256 = save_resume_bytes(resume_id, file.filename or f"resume{ext}", data)
+    try:
+        storage_path, sha256 = save_resume_bytes(resume_id, file.filename or f"resume{ext}", data)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"Resume storage error: {exc}",
+        ) from exc
 
-    count = db.query(ResumeRecord).count()
-    version_label = f"v{count + 1}"
+    try:
+        count = db.query(ResumeRecord).count()
+        version_label = f"v{count + 1}"
 
-    # Make the newly uploaded resume active if it's the first one
-    is_active = count == 0
-    rec = ResumeRecord(
-        id=resume_id,
-        filename=Path(file.filename or f"resume{ext}").name,
-        file_ext=ext,
-        file_size=len(data),
-        sha256=sha256,
-        storage_path=storage_path,
-        version_label=version_label,
-        is_active=is_active,
-        extraction_status="uploaded",
-    )
-    db.add(rec)
-    db.commit()
-    db.refresh(rec)
-
-    if is_active:
-        profile_rec = get_or_create_profile_record(db)
-        profile_rec.active_resume_id = rec.id
+        # Make the newly uploaded resume active if it's the first one
+        is_active = count == 0
+        rec = ResumeRecord(
+            id=resume_id,
+            filename=Path(file.filename or f"resume{ext}").name,
+            file_ext=ext,
+            file_size=len(data),
+            sha256=sha256,
+            storage_path=storage_path,
+            version_label=version_label,
+            is_active=is_active,
+            extraction_status="uploaded",
+        )
+        db.add(rec)
         db.commit()
+        db.refresh(rec)
+
+        if is_active:
+            profile_rec = get_or_create_profile_record(db)
+            profile_rec.active_resume_id = rec.id
+            db.commit()
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Database error saving resume record: {exc}",
+        ) from exc
 
     if auto_extract:
-        _run_and_persist_extraction(db, rec)
+        try:
+            _run_and_persist_extraction(db, rec)
+        except HTTPException:
+            raise
+        except Exception as exc:
+            rec.extraction_status = "failed"
+            db.commit()
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=f"Resume uploaded, but extraction failed: {exc}",
+            ) from exc
 
     return resume_to_summary(rec)
 
@@ -155,7 +178,7 @@ def get_resume_file(resume_id: str, db: Session = Depends(get_db)):
     rec = db.query(ResumeRecord).filter(ResumeRecord.id == resume_id).first()
     if not rec:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resume not found.")
-    path = Path(rec.storage_path)
+    path = restore_from_supabase_if_missing(rec.storage_path)
     if not path.exists():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resume file missing.")
     media = (
