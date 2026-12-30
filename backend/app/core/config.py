@@ -36,7 +36,9 @@ _load_dotenv(BACKEND_DIR / ".env")
 def _normalize_database_url(raw_url: str) -> str:
     url = (raw_url or "").strip()
     if url.startswith("postgres://"):
-        return "postgresql://" + url[len("postgres://") :]
+        return "postgresql+psycopg2://" + url[len("postgres://") :]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg2://" + url[len("postgresql://") :]
     return url
 
 
