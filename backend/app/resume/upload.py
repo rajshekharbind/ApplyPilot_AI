@@ -45,6 +45,7 @@ def save_resume_bytes(resume_id: str, filename: str, data: bytes) -> Tuple[str, 
             resp = client.post(url, content=data, headers=headers)
             resp.raise_for_status()
         # Keep a local cache copy too so preview & parsing stay fast
+        settings.ensure_dirs()
         local_path = settings.upload_dir / f"{resume_id}_{safe_name}"
         local_path.write_bytes(data)
         return str(local_path), sha256
