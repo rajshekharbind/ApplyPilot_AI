@@ -1,5 +1,5 @@
 (() => {
-  const DEFAULT_API = "http://127.0.0.1:8000";
+  const DEFAULT_API = "https://applypilot-ai-2nto.onrender.com";
   let apiBase = DEFAULT_API;
   let lastAnalysis = null;
   let lastMeta = null;
@@ -119,8 +119,8 @@
       vb.className = profile.is_verified ? "badge badge-green" : "badge badge-amber";
     } catch (_) {
       dot.className = "status-dot err";
-      $("#conn-status").textContent = "Backend offline";
-      $("#resume-name").textContent = "Start server at 127.0.0.1:8000";
+      $("#conn-status").textContent = "Backend unreachable";
+      $("#resume-name").textContent = `Check URL in Backend (${apiBase.replace(/^https?:\/\//, "")})`;
       const vb = $("#verified-badge");
       vb.textContent = "Offline";
       vb.className = "badge badge-amber";
@@ -346,7 +346,8 @@
   // Boot
   initTheme();
   chrome.storage.local.get(["applypilot_api_url"], (res) => {
-    apiBase = res?.applypilot_api_url || DEFAULT_API;
+    const saved = (res?.applypilot_api_url || "").trim();
+    apiBase = saved || DEFAULT_API;
     $("#api-url-input").value = apiBase;
     loadBackendStatus();
   });
