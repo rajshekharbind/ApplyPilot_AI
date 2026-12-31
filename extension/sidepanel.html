@@ -117,6 +117,19 @@
 
     <div id="toast" class="toast hidden"></div>
 
+    <!-- Resume Required Gate (shown when no active resume exists) -->
+    <section id="resume-required-card" class="glass-card resume-gate hidden">
+      <div class="gate-title">⚠ Active Resume Required</div>
+      <p class="gate-desc">
+        No active resume was found on the server (it may have been removed or not uploaded yet).
+        Upload a PDF/DOCX resume first to proceed with autofill.
+      </p>
+      <div class="gate-actions">
+        <button id="gate-upload-btn" class="btn-gate-primary" type="button">⇪ Upload Resume</button>
+        <button id="gate-recheck-btn" class="btn-gate-ghost" type="button">↻ Re-check</button>
+      </div>
+    </section>
+
     <!-- Readiness + Job Info (shown after Scan/Autofill) -->
     <section id="job-meta-card" class="glass-card hidden">
       <div class="row-between">

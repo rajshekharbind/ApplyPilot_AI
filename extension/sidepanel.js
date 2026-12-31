@@ -3,6 +3,7 @@
   let apiBase = DEFAULT_API;
   let lastAnalysis = null;
   let lastMeta = null;
+  let latestProfile = null;
 
   const $ = (sel) => document.querySelector(sel);
 
@@ -103,27 +104,39 @@
     });
   }
 
+  function updateResumeGateUI(profile) {
+    const gate = $("#resume-required-card");
+    if (!gate) return;
+    const hasActiveResume = Boolean(profile?.active_resume);
+    gate.classList.toggle("hidden", hasActiveResume);
+  }
+
   async function loadBackendStatus() {
     const dot = $("#status-dot");
     try {
       const profile = await apiFetch("/profile");
+      latestProfile = profile;
       dot.className = "status-dot";
-      $("#conn-status").textContent = "Ready to assist you!";
-      $("#resume-name").textContent = profile.active_resume
+      const hasResume = Boolean(profile.active_resume);
+      $("#conn-status").textContent = hasResume ? "Ready to assist you!" : "Upload a resume first";
+      $("#resume-name").textContent = hasResume
         ? `${profile.active_resume.filename} (${profile.active_resume.version_label})`
-        : profile.profile?.personal?.full_name
-          ? `Manual Profile · ${profile.profile.personal.full_name}`
-          : "No profile yet — click Manage Profile";
+        : "No active resume found — upload required";
       const vb = $("#verified-badge");
-      vb.textContent = profile.is_verified ? "✓ Verified" : "Unverified";
-      vb.className = profile.is_verified ? "badge badge-green" : "badge badge-amber";
+      vb.textContent = !hasResume ? "No Resume" : profile.is_verified ? "✓ Verified" : "Unverified";
+      vb.className = hasResume && profile.is_verified ? "badge badge-green" : "badge badge-amber";
+      updateResumeGateUI(profile);
+      return profile;
     } catch (_) {
+      latestProfile = null;
       dot.className = "status-dot err";
       $("#conn-status").textContent = "Backend unreachable";
       $("#resume-name").textContent = `Check URL in Backend (${apiBase.replace(/^https?:\/\//, "")})`;
       const vb = $("#verified-badge");
       vb.textContent = "Offline";
       vb.className = "badge badge-amber";
+      $("#resume-required-card")?.classList.add("hidden");
+      return null;
     }
   }
 
@@ -133,6 +146,20 @@
     btn.disabled = true;
     scanBtn.disabled = true;
     try {
+      // Always verify active resume exists on the server BEFORE scanning/autofilling!
+      const freshProfile = await loadBackendStatus();
+      if (!freshProfile) {
+        showToast("Cannot reach backend. Check Backend URL settings.", "err");
+        return;
+      }
+      if (!freshProfile.active_resume) {
+        $("#job-meta-card")?.classList.add("hidden");
+        $("#fields-section")?.classList.add("hidden");
+        $("#resume-required-card")?.classList.remove("hidden");
+        showToast("Please upload an active resume first before autofilling.", "err");
+        return;
+      }
+
       const tab = await getActiveTab();
       if (!tab || !tab.id) throw new Error("No active browser tab found.");
       if ((tab.url || "").startsWith("chrome://") || (tab.url || "").startsWith("edge://")) {
@@ -250,21 +277,28 @@
       });
     });
 
+    // Inline fill & optional save to profile / custom answers
     listEl.querySelectorAll("button[data-fill]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const fid = btn.dataset.fill;
         const field = a.fields.find((x) => x.field_id === fid);
         const inp = listEl.querySelector(`[data-ans="${fid}"]`);
         const val = (inp?.value || "").trim();
-        if (!val) return showToast("Enter a value first.", "err");
+        if (!val) return showToast("Select or enter a value first.", "err");
 
+        btn.disabled = true;
+        btn.textContent = "Saving...";
         try {
-          await sendToTab(tabId, {
+          const fillRes = await sendToTab(tabId, {
             type: "APPLYPILOT_FILL_ONE",
             fieldId: fid,
             value: val,
             optionValue: val,
           });
+          if (fillRes && fillRes.ok === false) {
+            throw new Error(fillRes.reason || "Could not fill field on page.");
+          }
+
           const shouldSave = listEl.querySelector(`[data-save="${fid}"]`)?.checked;
           if (shouldSave && field) {
             if (field.profile_key && !field.profile_key.startsWith("custom:") && !field.profile_key.startsWith("resume.")) {
@@ -280,13 +314,55 @@
                 body: JSON.stringify({ question_text: field.label, answer_text: val }),
               });
             }
-            showToast("Filled & saved for future jobs!", "ok");
+            showToast("Filled & saved to profile for future jobs!", "ok");
           } else {
-            showToast("Field filled!", "ok");
+            showToast("Field filled on page!", "ok");
           }
+
+          // Update card state & live readiness counts immediately!
+          if (field) {
+            if (field.status === "missing") a.missing_count = Math.max(0, a.missing_count - 1);
+            if (field.status === "uncertain") a.uncertain_count = Math.max(0, a.uncertain_count - 1);
+            field.status = "fill";
+            field.value = val;
+            a.matched_count += 1;
+
+            const fillable = a.fields.filter((x) => x.status !== "skip_sensitive" && x.status !== "file_upload").length;
+            const ready = a.matched_count + a.already_filled_count;
+            a.readiness_score = fillable ? Math.round((ready / fillable) * 100) : 100;
+            $("#readiness-text").textContent = `${a.readiness_score}%`;
+            $("#readiness-fill").style.width = `${a.readiness_score}%`;
+            $("#counts-strip").innerHTML = `
+              <span class="ok">✓ ${ready} filled</span>
+              <span class="miss">? ${a.missing_count + a.uncertain_count} missing</span>
+              <span>📎 ${a.file_upload_count} file</span>
+            `;
+          }
+
           const card = listEl.querySelector(`[data-card="${fid}"]`);
-          if (card) card.className = "field-card st-fill";
+          if (card) {
+            card.className = "field-card st-fill";
+            const iconEl = card.querySelector(".fc-icon");
+            if (iconEl) iconEl.textContent = "✓";
+            const reasonEl = card.querySelector(".fc-reason");
+            if (reasonEl) {
+              reasonEl.textContent = shouldSave
+                ? "Saved to your profile — will autofill on future jobs."
+                : "Filled on this page.";
+            }
+            const inlineEl = card.querySelector(".inline-answer");
+            if (inlineEl) {
+              const valDiv = document.createElement("div");
+              valDiv.className = "fc-val";
+              valDiv.textContent = val.length > 90 ? `${val.slice(0, 90)}...` : val;
+              inlineEl.replaceWith(valDiv);
+            }
+          }
+          // Refresh application draft log silently if we already analyzed
+          saveApplication(true).catch(() => {});
         } catch (err) {
+          btn.disabled = false;
+          btn.textContent = "Fill";
           showToast(err.message, "err");
         }
       });
@@ -333,6 +409,15 @@
   $("#activity-logs-btn").addEventListener("click", () => chrome.tabs.create({ url: `${apiBase}/#applications` }));
   $("#open-dash-strip").addEventListener("click", () => chrome.tabs.create({ url: apiBase }));
   $("#save-app-btn").addEventListener("click", () => saveApplication(false));
+  $("#gate-upload-btn")?.addEventListener("click", () => chrome.tabs.create({ url: `${apiBase}/#upload` }));
+  $("#gate-recheck-btn")?.addEventListener("click", async () => {
+    const p = await loadBackendStatus();
+    if (p?.active_resume) {
+      showToast(`Active resume found: ${p.active_resume.filename}!`, "ok");
+    } else if (p) {
+      showToast("Still no active resume — please upload one first.", "err");
+    }
+  });
 
   $("#save-url-btn").addEventListener("click", async () => {
     const val = $("#api-url-input").value.trim().replace(/\/+$/, "");

@@ -375,31 +375,84 @@ html[data-theme="light"] .badge-blue { color: #1d4ed8; }
 .fc-val { font-size: 11.5px; color: var(--accent-2); margin-top: 4px; word-break: break-word; }
 .fc-reason { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
-.inline-answer { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-.inline-answer input, .inline-answer select {
+.inline-answer { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.inline-answer input:not([type="checkbox"]), .inline-answer select {
   width: 100%;
   background: var(--input-bg);
   border: 1px solid var(--border);
   color: var(--text);
   border-radius: 8px;
-  padding: 6px 8px;
+  padding: 7px 9px;
   font-size: 12px;
 }
-.inline-answer input:focus, .inline-answer select:focus { outline: none; border-color: var(--accent); }
-.inline-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.save-chk { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+.inline-answer input:not([type="checkbox"]):focus, .inline-answer select:focus { outline: none; border-color: var(--accent); }
+.inline-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.save-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.save-chk input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
 
 .btn-fill {
   background: linear-gradient(135deg, #10b981, #059669);
   color: #fff;
   border: none;
-  border-radius: 7px;
-  padding: 5px 12px;
-  font-size: 11.5px;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.btn-fill:hover { filter: brightness(1.08); }
+.btn-fill:disabled { opacity: 0.65; cursor: wait; }
+
+/* Resume Required Gate */
+.resume-gate {
+  border-color: rgba(245, 158, 11, 0.55) !important;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(239, 68, 68, 0.08)) !important;
+}
+.gate-title { font-weight: 800; font-size: 13px; color: #fbbf24; margin-bottom: 5px; }
+html[data-theme="light"] .gate-title { color: #b45309; }
+.gate-desc { margin: 0 0 10px; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+.gate-actions { display: flex; gap: 8px; }
+.btn-gate-primary {
+  flex: 1;
+  background: var(--primary-grad);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 }
-.btn-fill:hover { filter: brightness(1.08); }
+.btn-gate-primary:hover { filter: brightness(1.08); }
+.btn-gate-ghost {
+  background: var(--surface-strong);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-gate-ghost:hover { border-color: var(--border-hover); }
 
 /* Toast */
 .toast {
